@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "AE Disco Visual Migration Review"
+description = "An isolated review copy of the AE Disco Intelligence app implementing the controlled app-wide visual-system migration without changing the original artifact."
+version = "1.0.0"
+id = "artifacts/ae-disco-visual-migration"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20050
+
+[services.development]
+run = "pnpm --filter @workspace/ae-disco-visual-migration run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ae-disco-visual-migration", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/ae-disco-visual-migration/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20050"
+BASE_PATH = "/"

@@ -1,0 +1,45 @@
+import { BarChart, BookOpen, ClipboardList, Cloud, FileText, Layers, PanelLeft, PhoneCall, Target, Linkedin, ChevronDown } from "lucide-react";
+import "./_group.css";
+
+const nav = [
+  ["Account Overview", PanelLeft], ["Discovery Template", ClipboardList],
+  ["Value Hypothesis", BookOpen], ["3 Whys", Target], ["Metrics", BarChart],
+  ["Call Summary & Action Items", FileText],
+] as const;
+const pains = [
+  ["PAIN 1", "Smaller workflow-specific application requests compete with higher-priority central engineering work, slowing delivery for business teams.", "Validated"],
+  ["PAIN 2", "Spreadsheet and point-tool workflows may create manual handoffs and fragmented ownership.", "Hypothesis"],
+  ["PAIN 3", "Adding a separate SaaS tool for each workflow may create poor fit, more handoffs, and another silo.", "Hypothesis"],
+  ["PAIN 4", "Decentralized application creation without enterprise controls may create identity, access, security, auditability, and ownership risk.", "Hypothesis"],
+  ["BUSINESS IMPACT", "Not yet quantified.", "Need Further Discovery"],
+];
+const questions = [
+  "From your company reporting, I understand Deloitte is investing heavily in AI to transform delivery and operations and launch new offerings. Where does this internal workflow initiative fit within that broader agenda?",
+  "Where does that workflow wait, get re-entered, or depend on central engineering today?", "What is the business impact of that today?", "How do you measure that impact today?", "What would have to be measurably different for this pilot to be worth expanding?",
+  "Which applications should business teams be able to build themselves, and where must central engineering stay involved?", "Which systems of record and governed data must these applications use?", "What identity, access, security, audit, and publishing controls are mandatory before production use?", "Once an application becomes business-critical, who owns changes, approvals, support, and lifecycle?", "What will Enterprise Technology and Security use as the go/no-go criteria for a pilot?", "Who needs to sponsor this, and where would funding come from?", "What changed to make this worth evaluating now?", "If nothing changes over the next six months, what is the measurable consequence?",
+];
+function Pill({ children, kind = "" }: { children: React.ReactNode; kind?: string }) { return <span className={`pill ${kind}`}>{children}</span>; }
+function Metadata({ status, ai, source }: { status?: string; ai?: boolean; source?: string }) {
+  return <div className="metadata">{source && <span className="source">{source === "Salesforce" ? <Cloud size={14}/> : source === "Gong" ? <PhoneCall size={14}/> : <Linkedin size={14}/>}</span>}{ai && <Pill>AI</Pill>}{status && <Pill kind={status === "Validated" ? "valid" : status === "Hypothesis" ? "hypo" : "need"}>{status}</Pill>}</div>;
+}
+function Row({ label, value, status, ai, source }: { label:string; value:string; status:string; ai?:boolean; source?:string }) {
+  return <div className="data-row"><b>{label}</b><p>{value}</p><Metadata status={status} ai={ai} source={source}/></div>;
+}
+function Questions() {
+  return <section className="panel funnel"><div className="funnel-head"><h2>Discovery Question Funnel</h2><Metadata ai/><ChevronDown size={20}/></div><div className="funnel-body">{["PRIMARY OUTCOME","SECONDARY OUTCOME","TERTIARY OUTCOME"].map((name, g) => <div className="question-group" key={name}><label>{name}</label><div className="question-grid">{questions.slice(g === 0 ? 0 : g === 1 ? 5 : 10, g === 0 ? 5 : g === 1 ? 10 : 13).map((q, i) => <article className="question" key={q}><strong>{String((g === 0 ? 0 : g === 1 ? 5 : 10) + i + 1).padStart(2, "0")}</strong><p>{q}<small><b>Go deeper:</b> Which priority workflow or application need is most important to prove first?</small></p></article>)}</div></div>)}</div></section>;
+}
+export function SidebarGeometryOnly() {
+  return <div className="discovery"><div className="shell">
+    <aside className="sidebar"><div className="brand"><img src="/__mockup/images/replit-logo.svg" alt="Replit"/><span>AE Disco Intelligence</span></div><nav>{nav.map(([label, Icon]) => <button className={label === "Discovery Template" ? "active" : ""} key={label}><Icon size={14}/><span>{label}</span></button>)}</nav><div className="bottom"><label>Connected Stack</label><div className="stack-icons"><button><Cloud size={16}/></button><button><PhoneCall size={16}/></button><button><Linkedin size={16}/></button><button><Layers size={16}/></button></div><label>Company Sources</label><div className="company-source"><FileText size={16}/>10-K / Annual Report</div><button className="more">More⌄</button></div></aside>
+    <div className="main"><header><span>Enterprise Opportunity / <b>Deloitte</b> <i>(Simulated)</i></span><span className="user"><em>B</em> Bonnie⌄</span></header><main>
+      <div className="intro"><h1>Discovery Template</h1><button>Edit</button></div>
+      <div className="context"><b>Jordan Lee — Managing Director, Enterprise Technology</b><span>·</span> Internal Workflow Applications <span>·</span> Oct 10, 2026 · 10:00 AM PT <span>·</span> Land</div>
+      <div className="panel">
+        <section><h2>Discovery Meeting Outcomes</h2><div className="outcomes">{[["PRIMARY OUTCOME","Quantify the priority workflow/application problem, its business impact, and the measurable outcome that would justify investment."],["SECONDARY OUTCOME","Validate the required capabilities, systems/data dependencies, and Enterprise Technology/Security criteria needed to advance."],["TERTIARY OUTCOME","Test Jordan as a Potential Champion and validate Economic Buyer, budget path, timing, and Compelling Event."]].map(([a,b])=><article key={a}><label>{a}</label><p>{b}</p></article>)}</div></section>
+        <section><h2>Current State</h2>{pains.map(([a,b,c],i)=><Row key={a} label={a} value={b} status={c} ai={i>0&&i<4} source={i===0?"Salesforce":undefined}/>)}</section>
+        <section><h2>Desired State</h2><div className="desired"><div><b>Desired State</b><ul><li>Business teams can deliver selected internal workflow applications faster.</li><li>Enterprise Technology retains control over identity, data access, security, publishing, and lifecycle.</li><li>Central engineering can focus more capacity on higher-priority and more complex work.</li></ul></div><div><b>Measurable Business Outcomes</b><ul><li>Improve time-to-value for priority business initiatives.</li><li>Recover central engineering capacity for higher-priority enterprise work.</li></ul><b>Metrics to Quantify</b><ul><li>Application Delivery Cycle Time</li><li>Central Engineering Hours per Application</li><li>Manual Workflow Hours</li><li>Applications / Workflows Delivered per Quarter</li><li>Active Governed Builders / Business Units</li><li>Security Review-to-Publish Cycle Time</li></ul></div></div></section>
+        <section><h2>Required Capabilities</h2><table><thead><tr><th>CATEGORY</th><th>KNOWN</th><th>TO VALIDATE</th></tr></thead><tbody>{[["Business User / Workflow Creation","Validate existing process","Business-user software creation · Idea-to-production workflow · Application ownership / handoff · Controlled publishing"],["Enterprise Integration / Existing Stack","Existing systems of record remain authoritative","Integration with systems of record · Enterprise data access patterns · APIs / connectors / MCP requirements"],["Security / Governance / Operating Controls","Validate mandatory criteria","Enterprise identity / SSO · Provisioning · Role-based permissions · Private application access · Auditability · Security scanning / protection · Controlled publishing / access"]].map(r=><tr key={r[0]}><td><b>{r[0]}</b></td><td>{r[1]}</td><td>{r[2]}</td></tr>)}</tbody></table></section>
+        <section><h2>Key Information</h2><table><thead><tr><th>AREA</th><th>ITEM</th><th>WHAT WE KNOW</th><th>PROVENANCE</th><th>STATUS</th></tr></thead><tbody>{[["PEOPLE","Potential Champion","Jordan Lee appears positioned to coordinate Enterprise Technology stakeholders; full Champion criteria and Economic Buyer access remain unvalidated.","Hypothesis"],["PEOPLE","Economic Buyer","Not yet identified.","Need Further Discovery"],["PROCESS","Decision Criteria / Buying Process","Not yet validated.","Need Further Discovery"],["BUDGET","New Path to Revenue / Budget","No funded initiative or approved budget path has been confirmed.","Need Further Discovery"],["TIMING","Compelling Event","No customer-confirmed deadline or business event has been identified.","Need Further Discovery"],["TIMING","Cost of Doing Nothing","Continued engineering queues, manual workflow burden, point-tool sprawl, and slower realization of AI/software investment.","Hypothesis"]].map(r=><tr key={r[1]}><td>{r[0]}</td><td><b>{r[1]}</b></td><td>{r[2]}</td><td><Metadata ai={r[3]==="Hypothesis"}/></td><td><Pill kind={r[3]==="Hypothesis"?"hypo":"need"}>{r[3]}</Pill></td></tr>)}</tbody></table></section>
+      </div><Questions/>
+    </main></div></div></div>;
+}

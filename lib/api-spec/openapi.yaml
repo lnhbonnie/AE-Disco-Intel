@@ -1,0 +1,281 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: thesis
+    description: Living value thesis operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /thesis:
+    get:
+      operationId: getThesis
+      tags: [thesis]
+      summary: Get the current demo thesis
+      responses:
+        "200":
+          description: Current thesis workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThesisWorkspace"
+  /thesis/generate:
+    post:
+      operationId: generateThesis
+      tags: [thesis]
+      summary: Generate an initial value thesis from evidence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ThesisInput"
+      responses:
+        "200":
+          description: Generated thesis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThesisWorkspace"
+  /thesis/update:
+    post:
+      operationId: updateThesis
+      tags: [thesis]
+      summary: Update a thesis with new discovery evidence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ThesisUpdateInput"
+      responses:
+        "200":
+          description: Updated thesis with change summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThesisUpdateResult"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    EvidenceItem:
+      type: object
+      required: [id, text, source, state]
+      properties:
+        id: { type: string }
+        text: { type: string }
+        source: { type: string }
+        state: { type: string, enum: [Evidence, Hypothesis, "Customer Validated", Unknown] }
+    Claim:
+      type: object
+      required: [title, body, state]
+      properties:
+        title: { type: string }
+        body: { type: string }
+        state: { type: string, enum: [Evidence, Hypothesis, "Customer Validated", Unknown] }
+    DiscoveryGap:
+      type: object
+      required: [missing, why, question]
+      properties:
+        missing: { type: string }
+        why: { type: string }
+        question: { type: string }
+    LensHypothesis:
+      type: object
+      required: [workflow, friction, keep, build, question]
+      properties:
+        workflow: { type: string }
+        friction: { type: string }
+        keep: { type: string }
+        build: { type: string }
+        question: { type: string }
+    ThesisWorkspace:
+      type: object
+      required: [version, account, evidence, valueHypothesis, livingThesis, discoveryGaps, replitLens, meetingOutcomes, topMustAsk, discoveryPlan, stakeholderGuidance, possibleReplitFit]
+      properties:
+        version: { type: number }
+        account: { type: string }
+        buyer: { type: string }
+        evidence:
+          type: array
+          items: { $ref: "#/components/schemas/EvidenceItem" }
+        valueHypothesis:
+          type: object
+          required: [businessObjective, initiative, potentialProblem, desiredOutcome, possibleValue]
+          properties:
+            businessObjective: { $ref: "#/components/schemas/Claim" }
+            initiative: { $ref: "#/components/schemas/Claim" }
+            potentialProblem: { $ref: "#/components/schemas/Claim" }
+            desiredOutcome: { $ref: "#/components/schemas/Claim" }
+            possibleValue: { $ref: "#/components/schemas/Claim" }
+        livingThesis:
+          type: object
+          required: [whyChange, whyReplit, whyNow]
+          properties:
+            whyChange: { type: array, items: { $ref: "#/components/schemas/Claim" } }
+            whyReplit: { type: array, items: { $ref: "#/components/schemas/Claim" } }
+            whyNow: { type: array, items: { $ref: "#/components/schemas/Claim" } }
+        discoveryGaps:
+          type: array
+          items: { $ref: "#/components/schemas/DiscoveryGap" }
+        replitLens:
+          type: array
+          items: { $ref: "#/components/schemas/LensHypothesis" }
+        meetingOutcomes:
+          type: array
+          items: { $ref: "#/components/schemas/MeetingOutcome" }
+        topMustAsk:
+          type: array
+          items: { $ref: "#/components/schemas/MustAskQuestion" }
+        discoveryPlan:
+          type: array
+          items: { $ref: "#/components/schemas/DiscoveryQuestion" }
+        stakeholderGuidance:
+          $ref: "#/components/schemas/StakeholderGuidance"
+        possibleReplitFit:
+          oneOf:
+            - $ref: "#/components/schemas/ReplitFit"
+            - type: "null"
+    ThesisInput:
+      type: object
+      required: [account, buyer, handoffNotes, researchFacts, currentWorkflow]
+      properties:
+        account: { type: string, minLength: 1 }
+        buyer: { type: string, minLength: 1 }
+        handoffNotes: { type: string }
+        researchFacts: { type: array, items: { type: string } }
+        currentWorkflow: { type: string }
+        sellerNotes: { type: string }
+        knownStakeholders:
+          type: array
+          items: { $ref: "#/components/schemas/KnownStakeholderInput" }
+    ThesisUpdateInput:
+      type: object
+      required: [current, discoveryEvidence]
+      properties:
+        current: { $ref: "#/components/schemas/ThesisWorkspace" }
+        discoveryEvidence:
+          $ref: "#/components/schemas/DiscoveryEvidenceInput"
+    ThesisUpdateResult:
+      type: object
+      required: [updated, changes]
+      properties:
+        updated: { $ref: "#/components/schemas/ThesisWorkspace" }
+        changes:
+          type: object
+          required: [validated, disproven, strengthened, newEvidence, stillUnknown]
+          properties:
+            validated: { type: array, items: { $ref: "#/components/schemas/ThesisChange" } }
+            disproven: { type: array, items: { $ref: "#/components/schemas/ThesisChange" } }
+            strengthened: { type: array, items: { $ref: "#/components/schemas/ThesisChange" } }
+            newEvidence: { type: array, items: { $ref: "#/components/schemas/ThesisChange" } }
+            stillUnknown: { type: array, items: { $ref: "#/components/schemas/ThesisChange" } }
+    DiscoveryEvidenceInput:
+      type: object
+      required: [sourceSystem, sourceType, rawText, customerDirect]
+      properties:
+        sourceSystem: { type: string, minLength: 1 }
+        sourceType: { type: string, minLength: 1 }
+        rawText: { type: string, minLength: 1 }
+        speakerName: { type: string }
+        speakerRole: { type: string }
+        customerDirect: { type: boolean }
+        capturedAt: { type: string, format: date-time }
+    ThesisChange:
+      type: object
+      required: [category, area, v1Belief, newEvidence, v2Interpretation, whyItMatters]
+      properties:
+        category:
+          type: string
+          enum: [validated, disproven, strengthened, newEvidence, stillUnknown]
+        area: { type: string }
+        v1Belief: { type: string }
+        newEvidence: { type: string }
+        v2Interpretation: { type: string }
+        whyItMatters: { type: string }
+    KnownStakeholderInput:
+      type: object
+      required: [role, whatWeKnow]
+      properties:
+        name: { type: string }
+        role: { type: string }
+        whatWeKnow: { type: string }
+    MeetingOutcome:
+      type: object
+      required: [id, title, rationale, thesisGapAddressed, bestPersonOrRoleToValidateWith]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        rationale: { type: string }
+        thesisGapAddressed: { type: string }
+        bestPersonOrRoleToValidateWith: { type: string }
+    DiscoveryQuestion:
+      type: object
+      required: [id, question, outcomeId, whyItMatters, bestPersonOrRoleToAsk]
+      properties:
+        id: { type: string }
+        question: { type: string }
+        outcomeId: { type: string }
+        whyItMatters: { type: string }
+        bestPersonOrRoleToAsk: { type: string }
+        crossCheckWith: { type: string }
+        deeperFollowUp: { type: string }
+    MustAskQuestion:
+      type: object
+      required: [question, whyItMatters, outcomeId, bestPersonOrRoleToAsk, goDeeper]
+      properties:
+        question: { type: string }
+        whyItMatters: { type: string }
+        outcomeId: { type: string }
+        bestPersonOrRoleToAsk: { type: string }
+        goDeeper: { type: string }
+        crossCheckWith: { type: string }
+    StakeholderGuidance:
+      type: object
+      required: [problemOwner, impactOwner, systemsOrDataOwner, likelyInfluencerOrApprover, currentCoverage, keyMissingRole, whyThatRoleMatters, recommendedNextPersonOrRole]
+      properties:
+        problemOwner: { type: string }
+        impactOwner: { type: string }
+        systemsOrDataOwner: { type: string }
+        likelyInfluencerOrApprover: { type: string }
+        currentCoverage: { type: string }
+        keyMissingRole: { type: string }
+        whyThatRoleMatters: { type: string }
+        recommendedNextPersonOrRole: { type: string }
+        potentialChampionSignal: { type: string }
+    ReplitFit:
+      type: object
+      required: [currentWorkflow, friction, systemsToKeep, possibleReplitLayer, whyItMightMatter, questionToValidate]
+      properties:
+        currentWorkflow: { type: string }
+        friction: { type: string }
+        systemsToKeep: { type: string }
+        possibleReplitLayer: { type: string }
+        whyItMightMatter: { type: string }
+        questionToValidate: { type: string }
+
