@@ -29,6 +29,16 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Optional public portfolio mode: retain all read routes without exposing mutations.
+// Existing non-portfolio deployments are unchanged unless this flag is enabled.
+app.use("/api", (req, res, next) => {
+  if (process.env.PORTFOLIO_READ_ONLY === "true" && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    res.status(403).json({ error: "This public portfolio demo is read-only." });
+    return;
+  }
+  next();
+});
+
 app.use("/api", router);
 
 export default app;
