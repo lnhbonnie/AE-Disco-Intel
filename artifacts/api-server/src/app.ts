@@ -39,6 +39,12 @@ app.use("/api", (req, res, next) => {
   next();
 });
 
+if (process.env.PORTFOLIO_READ_ONLY === "true") {
+  app.get("/", (_req, res) => {
+    res.redirect("https://ae-disco-intel.vercel.app/");
+  });
+}
+
 app.use("/api", router);
 
 export default app;
