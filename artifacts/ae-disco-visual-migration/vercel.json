@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/:page(discovery|value-hypothesis|whys|metrics|org-chart|summary|examples|intake)",
+      "destination": "/index.html"
+    }
+  ]
+}
